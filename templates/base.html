@@ -24,7 +24,7 @@
       <nav class="mainnav" aria-label="Main">
         <a href="{% url 'ledger:dashboard' %}"{% if n == 'dashboard' or 'fund' in n %} aria-current="page"{% endif %}>{% include "partials/icon.html" with name="banknotes" %}<span>Funds</span></a>
         <a href="{% url 'ledger:transactions' %}"{% if 'transaction' in n or n == 'review' or 'pending' in n %} aria-current="page"{% endif %}>{% include "partials/icon.html" with name="queue-list" %}<span>Transactions</span>{% if nav_review_count %}<span class="count" title="{{ nav_review_count }} to review">{{ nav_review_count }}</span>{% endif %}</a>
-        <a href="{% url 'ledger:people' %}"{% if 'person' in n or 'people' in n or 'appointment' in n %} aria-current="page"{% endif %}>{% include "partials/icon.html" with name="users" %}<span>People</span></a>
+        <a href="{% url 'ledger:people' %}"{% if 'person' in n or 'people' in n or 'appointment' in n or 'summer' in n %} aria-current="page"{% endif %}>{% include "partials/icon.html" with name="users" %}<span>People</span></a>
         <a href="{% url 'ledger:imports' %}"{% if 'import' in n %} aria-current="page"{% endif %}>{% include "partials/icon.html" with name="arrow-up-tray" %}<span>Import</span>{% if nav_staged_count %}<span class="count" title="{{ nav_staged_count }} waiting">{{ nav_staged_count }}</span>{% endif %}</a>
         <a href="{% url 'ledger:settings' %}"{% if 'setting' in n or 'profile' in n or n == 'security' %} aria-current="page"{% endif %}>{% include "partials/icon.html" with name="cog-6-tooth" %}<span>Settings</span></a>
       </nav>

@@ -16,12 +16,14 @@ from .models import (
     PendingEntry,
     Person,
     PersonType,
+    SummerPlan,
     Transaction,
     Worktag,
 )
 from .services.importer import DEFAULT_SKIP_STATUSES
 from .services.rates import RateTable
 from .services.mapping import FIELDS
+from .services.summer import summer_columns
 from .services.values import parse_month_header
 
 DATE_WIDGET = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
@@ -243,6 +245,56 @@ class AppointmentForm(forms.ModelForm):
         elif kind and data.get("monthly_salary") is None:
             self.add_error("monthly_salary", "Enter the monthly salary.")
         return data
+
+
+class SummerPlanForm(forms.ModelForm):
+    """One summer as a grid: funds as rows, summer months as columns, % effort in each cell."""
+
+    class Meta:
+        model = SummerPlan
+        fields = ["person", "nine_month_salary"]
+        widgets = {"nine_month_salary": MONEY_WIDGET}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.columns = summer_columns(self.instance.year)
+        efforts = self.instance.efforts
+        self.funds = [fund for fund in Worktag.objects.all() if fund.is_active or str(fund.pk) in efforts]
+        for fund in self.funds:
+            for column in self.columns:
+                self.fields[f"effort_{fund.pk}_{column.key}"] = forms.DecimalField(
+                    required=False, min_value=0, max_value=100, max_digits=5, decimal_places=2,
+                    initial=efforts.get(str(fund.pk), {}).get(column.key),
+                    widget=forms.NumberInput(attrs={
+                        "step": "any", "inputmode": "decimal", "aria-label": f"{fund.display_code}, {column.label}, % effort",
+                    }),
+                )
+
+    @property
+    def detail_fields(self):
+        return [self["person"], self["nine_month_salary"]]
+
+    @property
+    def rows(self):
+        return [(fund, [self[f"effort_{fund.pk}_{column.key}"] for column in self.columns]) for fund in self.funds]
+
+    def clean(self):
+        data = super().clean()
+        for column in self.columns:
+            total = sum(data.get(f"effort_{fund.pk}_{column.key}") or 0 for fund in self.funds)
+            if total > 100:
+                self.add_error(None, f"{column.label} adds up to {total.normalize():f}%. The most you can charge is 100%.")
+        return data
+
+    def save(self, commit=True):
+        efforts = {}
+        for fund in self.funds:
+            cells = {c.key: self.cleaned_data.get(f"effort_{fund.pk}_{c.key}") for c in self.columns}
+            cells = {key: str(value) for key, value in cells.items() if value}
+            if cells:
+                efforts[str(fund.pk)] = cells
+        self.instance.efforts = efforts
+        return super().save(commit=commit)
 
 
 class CategoryForm(forms.ModelForm):

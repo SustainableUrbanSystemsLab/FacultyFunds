@@ -30,6 +30,7 @@ A private web app for faculty who don't have direct access to their own balances
 | 📥 | **Imports** | Upload Workday expense reports and OneUSG payroll worksheets (`.xlsx`, `.xls`, `.csv`, or PeopleSoft "Excel" downloads that are really HTML). Mappings are remembered, duplicates are skipped, and any import can be undone. |
 | 📊 | **Budget vs. actuals** | Spent, pending, planned payroll, and what's left, now and projected to the end date. |
 | 👩‍🎓 | **Payroll projections** | Monthly salary × effort, or hourly rate × hours for student workers, plus fringe, graduate tuition remission, and summer salary. |
+| ☀️ | **Summer salary planner** | Split the 3 months your 9-month contract doesn't cover across your funds, several summers ahead. See which months have no money yet and which funds can't pay before you apply the plan. |
 | 🔥 | **Burn rate and runway** | Alerts for overspending, funds running out early, money about to lapse, and stale pending items. |
 | 🧾 | **F&A** | Calculated from each fund's rate on MTDC categories, or taken from imported F&A lines. |
 | 🕒 | **Pending entries** | Count a booked trip or an ordered item before it shows up in Workday, then reconcile it with the real transaction. |
@@ -77,7 +78,8 @@ This adds one fund of each kind and an appointment, and writes sample Workday an
 3. 📥 **Import reports.** Go to Import, choose the file type, and upload. Check the preview, then confirm.
 4. 🔎 **Needs review.** Rows with no matching fund or category rule land under Transactions → Needs review. Add the fund or a keyword rule and click *Re-run matching*, or assign rows in bulk.
 5. 🗓️ **Plan.** Add appointments for people paid from each fund (start and end, monthly salary and effort %, or hourly rate and hours per week), and Pending entries for known upcoming costs.
-6. 📈 **Watch the dashboard.** Alerts, projected balances, burn rate, and runway for each fund. Each fund page has a spending chart and a CSV export.
+6. ☀️ **Cover your summer.** Under People → Summer salary, pick a year, enter your 9-month salary, and type the % effort each fund pays in each summer month. *Save draft* only shows the result; *Save and apply* adds it to each fund's planned payroll.
+7. 📈 **Watch the dashboard.** Alerts, projected balances, burn rate, and runway for each fund. Each fund page has a spending chart and a CSV export.
 
 <details>
 <summary><b>📥 Importing reports: details and gotchas</b></summary>
@@ -105,6 +107,7 @@ This adds one fund of each kind and an appointment, and writes sample Workday an
 | Rates | Fringe and tuition come from the person type's rate for the fiscal year (July–June) each month falls in. A missing year reuses the closest earlier year and shows an alert. |
 | Fringe on actuals | Payroll salary with no fringe line for that person and month gets fringe estimated at that month's fiscal-year rate. |
 | Planned payroll | Each appointment month *without* a salary actual for that person on that fund: salary × effort (prorated for partial months), plus fringe. |
+| Summer salary | One month is the 9-month salary ÷ 9. Summer runs May 16 to August 15, so May and August count by days and the four columns add up to exactly 3 months. Fringe switches fiscal year on July 1. |
 | Hourly | Hourly rate × hours per week × 52 ÷ 12 per month, plus fringe at the person type's rate. |
 | Tuition | That fiscal year's monthly tuition remission × effort, for months without a tuition actual. |
 | Pending | Pending entries count until they're reconciled or cancelled. |

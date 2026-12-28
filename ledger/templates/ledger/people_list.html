@@ -4,7 +4,7 @@
 {% block content %}
 <div class="page-head">
   <h1>People</h1>
-  <div class="actions"><a class="btn btn-primary" href="{% url 'ledger:person_create' %}">Add person</a></div>
+  <div class="actions"><a class="btn" href="{% url 'ledger:summer_overview' %}">Summer salary</a> <a class="btn btn-primary" href="{% url 'ledger:person_create' %}">Add person</a></div>
 </div>
 <p class="muted">Names and employee IDs from imports are never stored. Each person gets an alias (initials by default) linked to a keyed hash, so later imports recognize them. Rename aliases freely. The person type sets the fringe rate and default tuition.</p>
 
