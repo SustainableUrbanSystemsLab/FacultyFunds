@@ -242,6 +242,32 @@ class PersonKey(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
 
+class SummerPlan(models.Model):
+    """How one summer's three unpaid months are split across funds. A draft until applied as appointments."""
+
+    year = models.PositiveSmallIntegerField(unique=True)
+    person = models.ForeignKey(
+        Person, related_name="summer_plans", on_delete=models.CASCADE,
+        help_text="You, as listed under People. The person type sets the fringe rate.",
+    )
+    nine_month_salary = models.DecimalField(
+        "9-month salary", max_digits=12, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))],
+        help_text="Your academic-year contract salary. One summer month is 1/9 of it.",
+    )
+    # {fund id: {"may" | "jun" | "jul" | "aug": effort %}}, without empty cells.
+    efforts = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        ordering = ["year"]
+
+    def __str__(self):
+        return f"Summer {self.year}"
+
+    @property
+    def monthly_salary(self) -> Decimal:
+        return (self.nine_month_salary / 9).quantize(Decimal("0.01"))
+
+
 class Appointment(models.Model):
     """Planned payroll on a fund, used for projections."""
 
@@ -252,6 +278,9 @@ class Appointment(models.Model):
 
     person = models.ForeignKey(Person, related_name="appointments", on_delete=models.CASCADE)
     worktag = models.ForeignKey(Worktag, related_name="appointments", on_delete=models.CASCADE, verbose_name="fund")
+    summer_plan = models.ForeignKey(  # set when a summer plan created this appointment
+        SummerPlan, related_name="appointments", null=True, blank=True, editable=False, on_delete=models.CASCADE
+    )
     kind = models.CharField(max_length=12, choices=Kind.choices, default=Kind.REGULAR)
     start_date = models.DateField()
     end_date = models.DateField()

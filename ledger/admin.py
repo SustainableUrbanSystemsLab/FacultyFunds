@@ -13,6 +13,7 @@ from .models import (
     Person,
     PersonKey,
     PersonType,
+    SummerPlan,
     Transaction,
     Worktag,
 )
@@ -81,4 +82,4 @@ class PersonTypeAdmin(admin.ModelAdmin):
     inlines = [FiscalYearRateInline]
 
 
-admin.site.register([Category, CategoryRule, Appointment, ImportProfile])
+admin.site.register([Category, CategoryRule, Appointment, SummerPlan, ImportProfile])

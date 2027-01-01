@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import funds, imports, pending, people, settings, transactions
+from .views import funds, imports, pending, people, settings, summer, transactions
 
 app_name = "ledger"
 
@@ -28,6 +28,8 @@ urlpatterns = [
     path("pending/<int:pk>/reconcile/", pending.pending_reconcile, name="pending_reconcile"),
     path("people/", people.people_list, name="people"),
     path("people/new/", people.person_create, name="person_create"),
+    path("people/summer/", summer.summer_overview, name="summer_overview"),
+    path("people/summer/<int:year>/", summer.summer_plan, name="summer_plan"),
     path("people/<int:pk>/", people.person_detail, name="person_detail"),
     path("people/<int:pk>/delete/", people.person_delete, name="person_delete"),
     path("people/<int:pk>/merge/", people.person_merge, name="person_merge"),

@@ -1,0 +1,1 @@
+{% if not review %}<span class="badge">not planned</span>{% elif review.applied and review.shares %}<span class="badge badge-ok">applied</span>{% elif review.applied %}<span class="badge">empty</span>{% else %}<span class="badge badge-warn">draft</span>{% endif %}

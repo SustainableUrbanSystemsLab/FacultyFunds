@@ -143,9 +143,11 @@ def summarize_fund(
     rates: RateTable | None = None,
     transactions: list[tuple] | None = None,
     people: dict[int, Person] | None = None,
+    appointments: list[Appointment] | None = None,
 ) -> FundSummary:
     """`transactions` (category id, person id, date, amount rows) and `people` can be passed in when
-    summarizing many funds at once, which saves two queries per fund."""
+    summarizing many funds at once, which saves two queries per fund. `appointments` replaces the fund's
+    saved ones, to try out a plan."""
     today = today or timezone.localdate()
     prefetch_fund_data([worktag])
     period_start, period_end = worktag.period(today)  # state fiscal period, else (None, None)
@@ -201,7 +203,8 @@ def summarize_fund(
         if code == Category.SALARIES:
             salary[(person_id, month)] += amount
 
-    appointments = list(worktag.appointments.all())
+    if appointments is None:
+        appointments = list(worktag.appointments.all())
     people_without_type = set()
 
     def is_covered(code: str, person_id, month) -> bool:

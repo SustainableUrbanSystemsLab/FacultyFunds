@@ -7,7 +7,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from ..forms import AppointmentForm, MergePersonForm, PersonForm
-from ..models import Appointment, PendingEntry, Person, PersonKey, Transaction
+from ..models import Appointment, PendingEntry, Person, PersonKey, SummerPlan, Transaction
 from ..services.rates import RateTable, fiscal_year
 from .common import confirm_page, safe_next
 
@@ -63,7 +63,7 @@ def person_delete(request, pk):
     return confirm_page(
         request,
         title=f"Delete {person.alias}?",
-        detail="Their appointments are deleted and transactions are unlinked. A later import creates a new person.",
+        detail="Their appointments and summer salary plans are deleted and transactions are unlinked. A later import creates a new person.",
         cancel_url=person.get_absolute_url(),
     )
 
@@ -77,7 +77,7 @@ def person_merge(request, pk):
         return redirect(person)
     target = form.cleaned_data["target"]
     with db_transaction.atomic():
-        for model in (PersonKey, Transaction, PendingEntry, Appointment):
+        for model in (PersonKey, Transaction, PendingEntry, Appointment, SummerPlan):
             model.objects.filter(person=person).update(person=target)
         if target.person_type is None and person.person_type is not None:
             target.person_type = person.person_type

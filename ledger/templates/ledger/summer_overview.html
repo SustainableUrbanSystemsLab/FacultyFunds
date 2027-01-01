@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load ledger_tags %}
+{% block title %}Summer salary{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'ledger:people' %}">People</a></p>
+    <h1>Summer salary</h1>
+  </div>
+</div>
+<p class="muted">A 9-month contract leaves May 16 to August 15 unpaid. Plan which funds cover those 3 months. Drafts don't change your fund projections until you apply them.</p>
+
+<section class="card flush">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Summer</th>{% for column in columns %}<th class="num">{{ column.label }}</th>{% endfor %}<th class="num">Months</th><th class="num">Unfunded</th><th class="num">Cost</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for year, review in summers %}
+        <tr>
+          <td><a href="{% url 'ledger:summer_plan' year %}"><strong>{{ year }}</strong></a></td>
+          {% if review %}
+            {% for pct in review.covered %}<td class="num{% if pct < 100 %} neg{% endif %}">{{ pct|trim_decimal }}%</td>{% endfor %}
+            <td class="num">{{ review.months|floatformat:"-2" }} of 3</td>
+            <td class="num">{{ review.missing_salary|money }}</td>
+            <td class="num">{{ review.total|money }}</td>
+          {% else %}
+            {% for column in columns %}<td class="num">—</td>{% endfor %}
+            <td class="num">0 of 3</td><td class="num">—</td><td class="num">—</td>
+          {% endif %}
+          <td>{% include "ledger/partials/summer_status.html" %}{% if review.warnings %} <span class="badge badge-danger">{{ review.warnings|length }} warning{{ review.warnings|length|pluralize }}</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

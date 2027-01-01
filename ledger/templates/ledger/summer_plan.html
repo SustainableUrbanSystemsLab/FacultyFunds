@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load ledger_tags %}
+{% block title %}Summer {{ year }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow"><a href="{% url 'ledger:summer_overview' %}">Summer salary</a></p>
+    <h1>Summer {{ year }}</h1>
+    {% include "ledger/partials/summer_status.html" %}
+  </div>
+</div>
+
+{% if review.warnings %}
+<div class="alerts">
+  {% for warning in review.warnings %}<div class="alert alert-warn">{% include "partials/alert_icon.html" with level="warn" %}<span>{{ warning }}</span></div>{% endfor %}
+</div>
+{% endif %}
+
+{% if review %}
+<div class="kpis">
+  <div class="kpi"><span>Months covered</span><strong>{{ review.months|floatformat:"-2" }} <small>of 3</small></strong></div>
+  <div class="kpi"><span>Salary without a fund</span><strong>{{ review.missing_salary|money }}</strong></div>
+  <div class="kpi"><span>One month</span><strong>{{ review.plan.monthly_salary|money }}</strong></div>
+  <div class="kpi"><span>Cost to funds</span><strong>{{ review.total|money }}</strong></div>
+</div>
+{% endif %}
+
+<form method="post">
+  {% csrf_token %}
+  <section class="card">
+    {% if form.non_field_errors %}<div class="form-error">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+    <div class="form-grid">{% for field in form.detail_fields %}{% include "partials/field.html" %}{% endfor %}</div>
+  </section>
+  <section class="card flush">
+    <h2 class="card-title">% effort paid by each fund</h2>
+    <div class="table-wrap">
+      <table class="table table-edit">
+        <thead><tr><th>Fund</th>{% for column in form.columns %}<th>{{ column.label }}</th>{% endfor %}</tr></thead>
+        <tbody>
+        {% for fund, fields in form.rows %}
+          <tr>
+            <th scope="row"><a href="{{ fund.get_absolute_url }}">{{ fund.display_code }}</a><div class="sub">{% if fund.code %}{{ fund.name }}{% endif %}{% if fund.end_date %}{% if fund.code %} · {% endif %}ends {{ fund.end_date|date:"M j, Y" }}{% endif %}</div></th>
+            {% for field in fields %}<td>{{ field }}{% for error in field.errors %}<div class="error small">{{ error }}</div>{% endfor %}</td>{% endfor %}
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="muted">No active funds yet. <a href="{% url 'ledger:fund_create' %}">Add a fund</a> first.</td></tr>
+        {% endfor %}
+        </tbody>
+        {% if review %}<tfoot><tr><th>Covered when last saved</th>{% for pct in review.covered %}<th{% if pct < 100 %} class="neg"{% endif %}>{{ pct|trim_decimal }}%</th>{% endfor %}</tr></tfoot>{% endif %}
+      </table>
+    </div>
+    <div class="card-body actions">
+      <button class="btn" type="submit" name="action" value="save">Save draft</button>
+      <button class="btn btn-primary" type="submit" name="action" value="apply">Save and apply</button>
+      <span class="small muted">Applying replaces the appointments this plan created before, including any edits made to them by hand.</span>
+    </div>
+  </section>
+</form>
+
+{% if review.shares %}
+<section class="card flush">
+  <h2 class="card-title">Cost to each fund</h2>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Fund</th><th class="num">Months</th><th class="num">Salary</th><th class="num">Fringe</th><th class="num">F&amp;A</th><th class="num">Total</th><th class="num">Projected left</th></tr></thead>
+      <tbody>
+      {% for share in review.shares %}
+        <tr>
+          <td><a href="{{ share.fund.get_absolute_url }}">{{ share.fund.display_code }}</a></td>
+          <td class="num">{{ share.months|floatformat:"-2" }}</td>
+          <td class="num">{{ share.salary|money }}</td>
+          <td class="num">{{ share.fringe|money }}</td>
+          <td class="num">{{ share.fa|money }}</td>
+          <td class="num"><strong>{{ share.total|money }}</strong></td>
+          <td class="num {{ share.left|neg_class }}">{{ share.left|money }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="card-body small muted">Projected left counts this summer and earlier ones, applied or not, plus all other planned payroll and pending costs on the fund.</p>
+</section>
+{% endif %}
+{% endblock %}
